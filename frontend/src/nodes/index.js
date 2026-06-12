@@ -33,8 +33,17 @@ export const nodeTypes = Object.fromEntries(
   Object.entries(registry).map(([type, { component }]) => [type, component])
 );
 
-// [{ type, label }] list for the drag-and-drop toolbar
-export const toolbarNodes = Object.entries(registry).map(([type, { label }]) => ({
+// [{ type, label, accent }] list for the drag-and-drop toolbar
+export const toolbarNodes = Object.entries(registry).map(([type, { label, component }]) => ({
   type,
   label,
+  accent: component.nodeConfig?.accent,
 }));
+
+// type -> accent color map (toolbar dots, minimap node colors)
+export const nodeAccents = Object.fromEntries(
+  Object.entries(registry).map(([type, { component }]) => [
+    type,
+    component.nodeConfig?.accent,
+  ])
+);

@@ -33,55 +33,66 @@ import { useState } from 'react';
 import { Handle } from 'reactflow';
 import { useStore } from '../store';
 
-// Single place to restyle every node in the pipeline.
+// Single place to restyle every node in the pipeline. Colors, radii, and
+// shadows come from the design tokens in index.css (:root variables), so the
+// whole app — nodes included — re-themes from one palette. Hover/selected/
+// focus states live in index.css under `.vs-node` / `.vs-control`.
 export const nodeTheme = {
-  accent: '#6366f1',
+  accent: 'var(--primary)',
   container: {
     position: 'relative',
     width: 200,
     minHeight: 80,
-    border: '1px solid #d1d5db',
-    borderRadius: 8,
-    background: '#ffffff',
-    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12)',
-    fontFamily: 'ui-sans-serif, system-ui, sans-serif',
+    border: '1px solid var(--border)',
+    borderRadius: 'var(--radius)',
+    background: 'var(--surface)',
+    fontFamily: 'var(--font)',
     fontSize: 12,
   },
   header: {
-    padding: '6px 10px',
-    borderBottom: '1px solid #e5e7eb',
-    borderRadius: '8px 8px 0 0',
+    padding: '7px 12px',
+    borderRadius: 'calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0',
     fontWeight: 600,
+    fontSize: 12,
+    letterSpacing: '0.02em',
     color: '#ffffff',
   },
   body: {
     display: 'flex',
     flexDirection: 'column',
-    gap: 6,
-    padding: '8px 10px',
+    gap: 7,
+    padding: '10px 12px',
   },
   description: {
-    color: '#6b7280',
+    color: 'var(--text-muted)',
+    lineHeight: 1.4,
   },
   fieldLabel: {
     display: 'flex',
     flexDirection: 'column',
-    gap: 2,
-    color: '#374151',
+    gap: 3,
+    color: 'var(--text-muted)',
+    fontWeight: 500,
   },
   control: {
+    fontFamily: 'var(--font)',
     fontSize: 12,
-    padding: '3px 6px',
-    border: '1px solid #d1d5db',
-    borderRadius: 4,
+    color: 'var(--text)',
+    padding: '5px 8px',
+    border: '1px solid var(--border)',
+    borderRadius: 6,
+    background: 'var(--surface)',
+    transition: 'border-color 0.12s ease, box-shadow 0.12s ease',
   },
   handleLabel: {
     position: 'absolute',
     fontSize: 9,
-    color: '#6b7280',
-    background: 'rgba(255, 255, 255, 0.9)',
-    borderRadius: 3,
-    padding: '0 3px',
+    fontWeight: 500,
+    color: 'var(--text-muted)',
+    background: 'rgba(255, 255, 255, 0.92)',
+    border: '1px solid var(--border)',
+    borderRadius: 4,
+    padding: '0 4px',
     transform: 'translateY(-50%)',
     pointerEvents: 'none',
   },
@@ -138,7 +149,7 @@ export const BaseNode = ({ id, data, config }) => {
     switch (field.type) {
       case 'select':
         return (
-          <select className="nodrag" style={nodeTheme.control} value={value} onChange={onChange}>
+          <select className="nodrag vs-control" style={nodeTheme.control} value={value} onChange={onChange}>
             {field.options.map((opt) => (
               <option key={opt} value={opt}>{opt}</option>
             ))}
@@ -147,7 +158,7 @@ export const BaseNode = ({ id, data, config }) => {
       case 'textarea':
         return (
           <textarea
-            className="nodrag"
+            className="nodrag vs-control"
             style={{ ...nodeTheme.control, resize: 'vertical' }}
             rows={3}
             value={value}
@@ -156,15 +167,21 @@ export const BaseNode = ({ id, data, config }) => {
         );
       case 'checkbox':
         return (
-          <input className="nodrag" type="checkbox" checked={value} onChange={onChange} />
+          <input
+            className="nodrag vs-control"
+            type="checkbox"
+            style={{ alignSelf: 'flex-start', margin: '2px 0' }}
+            checked={value}
+            onChange={onChange}
+          />
         );
       case 'number':
         return (
-          <input className="nodrag" type="number" style={nodeTheme.control} value={value} onChange={onChange} />
+          <input className="nodrag vs-control" type="number" style={nodeTheme.control} value={value} onChange={onChange} />
         );
       default:
         return (
-          <input className="nodrag" type="text" style={nodeTheme.control} value={value} onChange={onChange} />
+          <input className="nodrag vs-control" type="text" style={nodeTheme.control} value={value} onChange={onChange} />
         );
     }
   };
@@ -173,7 +190,10 @@ export const BaseNode = ({ id, data, config }) => {
   const accent = config.accent ?? nodeTheme.accent;
 
   return (
-    <div style={{ ...nodeTheme.container, width: config.width ?? nodeTheme.container.width }}>
+    <div
+      className="vs-node"
+      style={{ ...nodeTheme.container, width: config.width ?? nodeTheme.container.width }}
+    >
       <div style={{ ...nodeTheme.header, background: accent }}>
         {config.title}
       </div>
@@ -222,5 +242,6 @@ export const createNode = (config) => {
     <BaseNode id={id} data={data} config={config} />
   );
   NodeComponent.displayName = `${config.title.replace(/\s/g, '')}Node`;
+  NodeComponent.nodeConfig = config; // lets the registry derive accents etc.
   return NodeComponent;
 };

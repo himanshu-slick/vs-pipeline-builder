@@ -1,8 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* ----------------------------------------------------------------------------
+   Design tokens — the single source of truth for the app's look.
+   Components (including the node theme in nodes/BaseNode.js) reference these
+   variables, so palette/typography changes happen here and apply everywhere.
+---------------------------------------------------------------------------- */
+:root {
+  /* brand */
+  --primary: #6366f1;
+  --primary-dark: #4f46e5;
+  --violet: #8b5cf6;
+  --gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+
+  /* dark surfaces (header / toolbar) */
+  --ink-900: #0b1220;
+  --ink-800: #141c2f;
+  --ink-700: #1f2a44;
+
+  /* light surfaces (canvas / cards) */
+  --canvas-bg: #f6f7fb;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+
+  /* text */
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-soft: #94a3b8;
+
+  /* shape & depth */
+  --radius: 10px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 2px 8px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.16);
+
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
+    'Helvetica Neue', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: var(--font);
+  background: var(--canvas-bg);
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -10,4 +53,239 @@ body {
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
+}
+
+/* ----------------------------------------------------------------------------
+   App shell: header → toolbar → canvas (fills the rest of the viewport)
+---------------------------------------------------------------------------- */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 20px;
+  background: var(--ink-900);
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--gradient);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.brand__tag {
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+/* ----------------------------------------------------------------------------
+   Toolbar: horizontal strip of draggable node chips
+---------------------------------------------------------------------------- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--ink-800);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.toolbar__label {
+  color: var(--text-soft);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-right: 10px;
+  white-space: nowrap;
+}
+
+.dnd-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--ink-700);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: grab;
+  user-select: none;
+  white-space: nowrap;
+  transition: transform 0.12s ease, border-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.dnd-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent, var(--primary));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.dnd-chip:active {
+  cursor: grabbing;
+  transform: translateY(0);
+}
+
+.dnd-chip__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent, var(--primary));
+  flex-shrink: 0;
+}
+
+/* ----------------------------------------------------------------------------
+   Canvas + React Flow chrome
+---------------------------------------------------------------------------- */
+.canvas-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.react-flow {
+  background: var(--canvas-bg);
+}
+
+/* connection handles */
+.react-flow__handle {
+  width: 10px;
+  height: 10px;
+  background: var(--surface);
+  border: 2px solid var(--primary);
+}
+
+.react-flow__handle:hover {
+  background: var(--primary);
+}
+
+/* edges */
+.react-flow__edge .react-flow__edge-path {
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--primary-dark);
+}
+
+.react-flow__connection-path {
+  stroke: var(--violet);
+  stroke-width: 2;
+}
+
+/* zoom/fit controls */
+.react-flow__controls {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.react-flow__controls-button {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  width: 28px;
+  height: 28px;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--canvas-bg);
+}
+
+.react-flow__controls-button svg {
+  fill: var(--text-muted);
+}
+
+/* minimap */
+.react-flow__minimap {
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+/* ----------------------------------------------------------------------------
+   Nodes (chrome shared by every node via BaseNode)
+---------------------------------------------------------------------------- */
+.vs-node {
+  box-shadow: var(--shadow-md);
+  transition: box-shadow 0.15s ease;
+}
+
+.react-flow__node:hover .vs-node {
+  box-shadow: var(--shadow-lg);
+}
+
+.react-flow__node.selected .vs-node {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  box-shadow: var(--shadow-lg);
+}
+
+.vs-control:focus {
+  outline: none;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+}
+
+/* ----------------------------------------------------------------------------
+   Submit button (header action)
+---------------------------------------------------------------------------- */
+.submit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--gradient);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.45);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+
+.submit-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.55);
+  filter: brightness(1.05);
+}
+
+.submit-btn:active {
+  transform: translateY(0);
+  filter: brightness(0.97);
 }
