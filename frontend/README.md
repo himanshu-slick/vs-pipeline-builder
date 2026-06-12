@@ -1,3 +1,7 @@
+> **Note:** the project documentation — including the node abstraction
+> architecture, config reference, and how to add new nodes — lives in the
+> [root README](../README.md). This file is the stock Create React App guide.
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).

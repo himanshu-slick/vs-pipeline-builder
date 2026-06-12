@@ -289,3 +289,9 @@ code {
   transform: translateY(0);
   filter: brightness(0.97);
 }
+
+.submit-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+  transform: none;
+}
