@@ -1,0 +1,14 @@
+# dependencies / builds
+node_modules/
+build/
+__pycache__/
+
+# tooling
+.claude/
+
+# misc
+.DS_Store
+npm-debug.log*
+
+# assessment instructions (not part of the submission)
+*.pdf
